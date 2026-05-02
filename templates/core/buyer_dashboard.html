@@ -1,0 +1,75 @@
+{% extends 'base.html' %}
+
+{% block content %}
+<div class="max-w-7xl mx-auto px-4 py-12">
+    <div class="mb-12">
+        <span class="text-indigo-600 font-bold tracking-widest uppercase text-xs">My Activity</span>
+        <h1 class="text-4xl font-black text-gray-900 mt-2">Purchase History</h1>
+    </div>
+
+    <div class="grid grid-cols-1 lg:grid-cols-3 gap-12">
+        <div class="lg:col-span-2 space-y-8">
+            {% for order in my_orders %}
+            <div
+                class="bg-white rounded-[2.5rem] p-8 shadow-sm border border-gray-100 flex flex-col md:flex-row gap-8 items-center">
+                <div class="w-full md:w-32 h-32 rounded-3xl overflow-hidden flex-shrink-0">
+                    <img src="{{ order.product.image.url }}" class="w-full h-full object-cover">
+                </div>
+
+                <div class="flex-grow">
+                    <div class="flex justify-between items-start mb-2">
+                        <h3 class="text-xl font-bold text-gray-900">{{ order.product.name }}</h3>
+                        <p class="font-black text-indigo-600">{% if order.product.is_donation %}FREE{% else %}NRs. {{ order.product.price }}{% endif %}</p>
+                    </div>
+                    <p class="text-gray-500 text-sm mb-4">Ordered on {{ order.created_at|date:"M d, Y" }}</p>
+                    <div class="flex flex-wrap gap-2">
+                        <span class="px-3 py-1 bg-indigo-50 text-indigo-600 rounded-full text-xs font-bold uppercase">{{ order.status }}</span>
+                        {% if order.product.is_donation %}
+                        <span
+                            class="px-3 py-1 bg-purple-50 text-purple-600 rounded-full text-xs font-bold uppercase">DONATION</span>
+                        {% endif %}
+                    </div>
+                </div>
+
+                <div class="w-full md:w-auto">
+                    <a href="{% url 'product_detail' order.product.pk %}"
+                        class="block w-full text-center px-6 py-3 border-2 border-indigo-50 hover:border-indigo-600 rounded-2xl font-bold text-indigo-600 transition-all">View
+                        Item</a>
+                </div>
+            </div>
+            {% empty %}
+            <div class="text-center py-20 bg-gray-50 rounded-[3rem]">
+                <p class="text-gray-500 font-medium">You haven't made any purchases yet.</p>
+                <a href="{% url 'shop' %}" class="text-indigo-600 font-bold mt-4 inline-block hover:underline">Start
+                    Shopping</a>
+            </div>
+            {% endfor %}
+        </div>
+
+        <div class="space-y-8">
+            <div class="bg-indigo-600 rounded-[2.5rem] p-10 text-white shadow-2xl">
+                <h3 class="text-2xl font-black mb-4">Your Impact</h3>
+                <div class="space-y-6 mt-8">
+                    <div class="flex justify-between items-end">
+                        <p class="font-medium opacity-80">Items Reused</p>
+                        <p class="text-3xl font-black">{{ my_orders.count }}</p>
+                    </div>
+                    <div class="flex justify-between items-end">
+                        <p class="font-medium opacity-80">CO2 Saved</p>
+                        <p class="text-3xl font-black">{{ my_orders.count|add:"2" }}kg</p>
+                    </div>
+                </div>
+            </div>
+
+            <div class="bg-white rounded-[2.5rem] p-8 shadow-sm border border-gray-100">
+                <h3 class="font-bold text-gray-900 mb-4">Support</h3>
+                <p class="text-gray-500 text-sm mb-6">Need help with an order? Contact our support team or the seller
+                    directly.</p>
+                <a href="#"
+                    class="block w-full text-center py-4 bg-gray-50 hover:bg-gray-100 rounded-2xl font-bold text-gray-900 transition-all">Get
+                    Help</a>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}

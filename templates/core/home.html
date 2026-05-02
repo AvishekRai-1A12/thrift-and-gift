@@ -1,0 +1,133 @@
+{% extends 'base.html' %}
+
+{% block content %}
+<!-- Hero Section -->
+<section class="relative overflow-hidden pt-16 pb-20 lg:pt-24 lg:pb-32">
+    <div class="max-w-7xl mx-auto px-4 relative z-10">
+        <div class="lg:grid lg:grid-cols-2 lg:gap-16 items-center">
+            <div>
+                <h1 class="text-5xl lg:text-7xl font-bold text-gray-900 leading-tight mb-6">
+                    Revive Your Style, <br>
+                    <span class="gradient-text">Share the Love.</span>
+                </h1>
+                <p class="text-xl text-gray-600 mb-10 leading-relaxed max-w-lg">
+                    The premium destination for curated thrifted fashion. Buy unique pieces, sell what you don't wear,
+                    or donate to those in need.
+                </p>
+                <div class="flex flex-col sm:flex-row space-y-4 sm:space-y-0 sm:space-x-4">
+                    <a href="{% url 'shop' %}"
+                        class="bg-indigo-600 text-white text-center px-8 py-4 rounded-2xl font-bold hover:bg-indigo-700 transition-all shadow-xl shadow-indigo-100 transform hover:-translate-y-1">Explore
+                        Shop</a>
+                    <a href="{% url 'donations' %}"
+                        class="bg-white text-indigo-600 text-center px-8 py-4 rounded-2xl font-bold border-2 border-indigo-50 hover:bg-indigo-50 transition-all transform hover:-translate-y-1">View
+                        Donations</a>
+                </div>
+
+                <div class="mt-12 flex items-center space-x-8">
+                    <div>
+                        <p class="text-3xl font-bold text-gray-900">10k+</p>
+                        <p class="text-gray-500 font-medium">Unique Items</p>
+                    </div>
+                    <div class="h-10 w-px bg-gray-200"></div>
+                    <div>
+                        <p class="text-3xl font-bold text-gray-900">5k+</p>
+                        <p class="text-gray-500 font-medium">Happy Sellers</p>
+                    </div>
+                </div>
+            </div>
+
+            <div class="hidden lg:block relative">
+                <div
+                    class="absolute -top-10 -right-10 w-72 h-72 bg-indigo-200 rounded-full mix-blend-multiply filter blur-3xl opacity-30 animate-blob">
+                </div>
+                <div
+                    class="absolute -bottom-10 -left-10 w-72 h-72 bg-purple-200 rounded-full mix-blend-multiply filter blur-3xl opacity-30 animate-blob animation-delay-2000">
+                </div>
+
+                <img src="https://images.unsplash.com/photo-1523381235312-3a1647fa9921?ixlib=rb-4.0.3&auto=format&fit=crop&w=1470&q=80"
+                    alt="Thrift Fashion"
+                    class="relative rounded-3xl shadow-2xl transform rotate-3 hover:rotate-0 transition-all duration-500">
+            </div>
+        </div>
+    </div>
+</section>
+
+<!-- Recent Shop Items -->
+<section class="max-w-7xl mx-auto px-4 py-20">
+    <div class="flex justify-between items-end mb-12">
+        <div>
+            <span class="text-indigo-600 font-bold tracking-widest uppercase text-xs">New Arrivals</span>
+            <h2 class="text-4xl font-bold text-gray-900 mt-2">Just Listed</h2>
+        </div>
+        <a href="{% url 'shop' %}" class="text-indigo-600 font-bold hover:underline">View All &rarr;</a>
+    </div>
+
+    <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-8">
+        {% for product in recent_products %}
+        <div
+            class="group h-full bg-white rounded-3xl border border-gray-100 overflow-hidden hover:shadow-2xl transition-all duration-500 flex flex-col">
+            <div class="relative overflow-hidden aspect-[4/5] h-64">
+                {% if product.image %}
+                <img src="{{ product.image.url }}" alt="{{ product.name }}"
+                    class="w-full h-full object-cover transform group-hover:scale-110 transition-transform duration-700">
+                {% endif %}
+                <div
+                    class="absolute top-4 right-4 bg-white/90 backdrop-blur-sm px-3 py-1 rounded-full text-xs font-bold text-gray-900">
+                    {{ product.get_condition_display }}
+                </div>
+            </div>
+            <div class="p-6 flex-grow flex flex-col justify-between">
+                <div>
+                    <p class="text-xs font-bold text-indigo-500 uppercase mb-1">{{ product.category.name }}</p>
+                    <h3 class="text-lg font-bold text-gray-900 mb-2 truncate">{{ product.name }}</h3>
+                </div>
+                <div class="flex items-center justify-between mt-4">
+                    <p class="text-2xl font-black text-gray-900">NRs. {{ product.price }}</p>
+                    <a href="{% url 'product_detail' product.pk %}"
+                        class="bg-gray-900 text-white w-10 h-10 rounded-full flex items-center justify-center hover:bg-indigo-600 transition-colors">
+                        <svg xmlns="http://www.w3.org/2000/svg" class="h-5 w-5" fill="none" viewBox="0 0 24 24"
+                            stroke="currentColor">
+                            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2"
+                                d="M14 5l7 7m0 0l-7 7m7-7H3" />
+                        </svg>
+                    </a>
+                </div>
+            </div>
+        </div>
+        {% empty %}
+        <p class="col-span-full text-center text-gray-500 py-10">No items listed yet.</p>
+        {% endfor %}
+    </div>
+</section>
+
+<!-- Donation Banner -->
+<section class="max-w-7xl mx-auto px-4 py-20">
+    <div
+        class="bg-gradient-to-r from-indigo-600 to-purple-600 rounded-[3rem] p-12 lg:p-20 relative overflow-hidden shadow-2xl">
+        <div class="relative z-10 lg:grid lg:grid-cols-2 gap-10 items-center">
+            <div>
+                <h2 class="text-4xl lg:text-5xl font-bold text-white mb-6">Make an Impact. <br>Donate Clothes.</h2>
+                <p class="text-indigo-100 text-xl mb-10 leading-relaxed">
+                    Have clothes that deserve a new home? List them in our donation pool for free and let someone else
+                    cherish them.
+                </p>
+                <a href="{% url 'donate_product' %}"
+                    class="inline-block bg-white text-indigo-600 px-10 py-5 rounded-2xl font-black hover:bg-indigo-50 transition-all transform hover:-translate-y-1">Donate
+                    Now</a>
+            </div>
+            <div class="hidden lg:grid grid-cols-2 gap-4 translate-x-10 opacity-80">
+                <div class="space-y-4">
+                    <div class="bg-white/10 backdrop-blur-md h-40 rounded-3xl"></div>
+                    <div
+                        class="bg-white/10 backdrop-blur-md h-60 rounded-3xl text-white flex items-center justify-center text-5xl font-bold">
+                        ❤</div>
+                </div>
+                <div class="space-y-4 pt-10">
+                    <div class="bg-white/10 backdrop-blur-md h-60 rounded-3xl"></div>
+                    <div class="bg-white/10 backdrop-blur-md h-40 rounded-3xl"></div>
+                </div>
+            </div>
+        </div>
+    </div>
+</section>
+{% endblock %}

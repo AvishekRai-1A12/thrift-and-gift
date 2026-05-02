@@ -1,0 +1,116 @@
+{% extends 'base.html' %}
+
+{% block content %}
+<div class="max-w-7xl mx-auto px-4 py-12">
+    <!-- Header -->
+    <div class="text-center mb-16">
+        <h1 class="text-5xl font-black text-gray-900 mb-4">Explore Shop</h1>
+        <p class="text-gray-500 text-lg">Discover curated vintage and pre-loved pieces from our community.</p>
+    </div>
+
+    <!-- Filters Toolbar -->
+    <div
+        class="bg-white p-4 rounded-[2rem] border border-gray-100 shadow-sm mb-12 flex flex-col md:flex-row gap-4 items-center justify-between">
+        <div class="flex flex-col md:flex-row gap-4 w-full md:w-auto flex-grow">
+            <!-- Search -->
+            <form method="get" action="{% url 'shop' %}" class="relative flex-grow max-w-xl">
+                <input type="text" name="q" value="{{ query }}" placeholder="Search items..."
+                    class="w-full pl-12 pr-4 py-4 rounded-2xl border-2 border-indigo-50 focus:border-indigo-600 outline-none transition-all shadow-sm">
+                <svg xmlns="http://www.w3.org/2000/svg" class="h-6 w-6 absolute left-4 top-4 text-gray-400" fill="none"
+                    viewBox="0 0 24 24" stroke="currentColor">
+                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2"
+                        d="M21 21l-6-6m2-5a7 7 0 11-14 0 7 7 0 0114 0z" />
+                </svg>
+                {% if selected_category %}
+                <input type="hidden" name="category" value="{{ selected_category }}">
+                {% endif %}
+            </form>
+
+            <!-- Category Dropdown -->
+            <div class="relative w-full md:w-64">
+                <form method="get" action="{% url 'shop' %}" id="category-form">
+                    {% if query %}
+                    <input type="hidden" name="q" value="{{ query }}">
+                    {% endif %}
+                    <select name="category" onchange="this.form.submit()"
+                        class="w-full appearance-none bg-indigo-50 border-2 border-indigo-50 text-indigo-900 font-bold px-6 py-4 rounded-2xl focus:border-indigo-600 outline-none cursor-pointer transition-all">
+                        <option value="">All Categories</option>
+                        {% for category in categories %}
+                        <option value="{{ category.slug }}" {% if selected_category == category.slug %}selected{% endif %}>{{ category.name }}</option>
+                        {% endfor %}
+                    </select>
+                    <div class="pointer-events-none absolute inset-y-0 right-0 flex items-center px-4 text-indigo-600">
+                        <svg class="fill-current h-4 w-4" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 20 20">
+                            <path d="M9.293 12.95l.707.707L15.657 8l-1.414-1.414L10 10.828 5.757 6.586 4.343 8z" />
+                        </svg>
+                    </div>
+                </form>
+            </div>
+        </div>
+
+        <div class="hidden lg:flex items-center space-x-2 text-sm font-bold text-gray-400 px-4">
+            <span class="w-2 h-2 bg-green-500 rounded-full animate-pulse"></span>
+            <span>{{ products.count }} Items Found</span>
+        </div>
+    </div>
+
+    <!-- Product Grid Full Width -->
+    <div class="w-full">
+        <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-10">
+            {% for product in products %}
+            <div
+                class="group bg-white rounded-[2.5rem] border border-gray-100 overflow-hidden hover:shadow-2xl transition-all duration-500 flex flex-col">
+                <div class="relative overflow-hidden aspect-[4/5]">
+                    {% if product.image %}
+                    <img src="{{ product.image.url }}" alt="{{ product.name }}"
+                        class="w-full h-full object-cover transform group-hover:scale-110 transition-transform duration-700">
+                    {% endif %}
+                    <div
+                        class="absolute top-6 left-6 bg-white/90 backdrop-blur-md px-4 py-2 rounded-2xl text-xs font-black text-indigo-600 shadow-sm">
+                        {{ product.get_condition_display }}
+                    </div>
+                </div>
+
+                <div class="p-8 flex-grow flex flex-col justify-between">
+                    <div>
+                        <p class="text-xs font-bold text-indigo-500 uppercase tracking-widest mb-2">{{
+                            product.category.name }}</p>
+                        <h3
+                            class="text-2xl font-bold text-gray-900 mb-3 truncate group-hover:text-indigo-600 transition-colors">
+                            {{ product.name }}</h3>
+                        <p class="text-gray-500 text-sm line-clamp-2 mb-6 leading-relaxed">{{ product.description }}</p>
+                    </div>
+
+                    <div class="flex items-center justify-between mt-auto">
+                        <p class="text-3xl font-black text-gray-900 tracking-tight">NRs. {{ product.price }}</p>
+                        {% if product.seller == user %}
+                        <span class="bg-indigo-50 text-indigo-600 px-6 py-3 rounded-2xl font-bold text-sm">Your
+                            Listing</span>
+                        {% else %}
+                        <a href="{% url 'product_detail' product.pk %}"
+                            class="bg-gray-900 text-white px-8 py-3 rounded-2xl font-bold hover:bg-indigo-600 transition-all transform hover:scale-105 shadow-lg shadow-gray-200 hover:shadow-indigo-100">
+                            View
+                        </a>
+                        {% endif %}
+                    </div>
+                </div>
+            </div>
+            {% empty %}
+            <div class="col-span-full py-32 bg-gray-50 rounded-[4rem] text-center">
+                <div class="w-24 h-24 bg-white rounded-full flex items-center justify-center mx-auto mb-6 shadow-sm">
+                    <svg xmlns="http://www.w3.org/2000/svg" class="h-10 w-10 text-gray-300" fill="none"
+                        viewBox="0 0 24 24" stroke="currentColor">
+                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="1.5"
+                            d="M21 21l-6-6m2-5a7 7 0 11-14 0 7 7 0 0114 0z" />
+                    </svg>
+                </div>
+                <h3 class="text-2xl font-bold text-gray-900">No items matched your search</h3>
+                <p class="text-gray-500 mt-2">Try different keywords or browse all categories.</p>
+                <a href="{% url 'shop' %}" class="mt-8 inline-block text-indigo-600 font-bold hover:underline">Clear all
+                    filters</a>
+            </div>
+            {% endfor %}
+        </div>
+    </div>
+</div>
+{% endblock %}
